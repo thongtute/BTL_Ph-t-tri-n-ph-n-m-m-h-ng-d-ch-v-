@@ -1,0 +1,25 @@
+@BTL_HostAddress = http://localhost:5254
+
+### Khu vực
+POST {{BTL_HostAddress}}/api/KhuVuc/search
+Content-Type: application/json
+
+{ "page": 1, "pageSize": 10 }
+
+###
+POST {{BTL_HostAddress}}/api/KhuVuc/create
+Content-Type: application/json
+
+{ "tenKV": "Tầng 1", "thuTu": 1 }
+
+### Bàn
+POST {{BTL_HostAddress}}/api/Ban/search
+Content-Type: application/json
+
+{ "page": 1, "pageSize": 10 }
+
+###
+POST {{BTL_HostAddress}}/api/Ban/create
+Content-Type: application/json
+
+{ "maKV": 1, "tenBan": "B01", "soCho": 4 }

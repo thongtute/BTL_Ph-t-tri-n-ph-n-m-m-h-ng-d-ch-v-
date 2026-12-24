@@ -1,0 +1,10 @@
+# Visual Studio
+.vs/
+*.user
+
+# Kết quả build
+bin/
+obj/
+
+# File tạm của Word, Excel
+~$*

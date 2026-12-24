@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BLL/BLL.csproj" Id="3dbb513b-acdd-4c79-9819-1dee0a995c57" />
+  <Project Path="BTL/BTL.csproj" />
+  <Project Path="DAL/DAL.csproj" Id="da9e540b-fd64-40a0-adce-ce69b5c35797" />
+  <Project Path="Model/Model.csproj" Id="571c94c9-ad99-48ef-9003-255fd72a1c55" />
+</Solution>
