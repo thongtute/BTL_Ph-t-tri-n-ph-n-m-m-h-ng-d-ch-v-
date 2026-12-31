@@ -23,3 +23,112 @@ POST {{BTL_HostAddress}}/api/Ban/create
 Content-Type: application/json
 
 { "maKV": 1, "tenBan": "B01", "soCho": 4 }
+
+###### PHỤC VỤ (chạy DuLieuMau_PhucVu.sql trước; các mã số là ví dụ, thay bằng mã trả về)
+### Sơ đồ bàn
+GET {{BTL_HostAddress}}/api/Don/so-do
+
+### Mở bàn
+POST {{BTL_HostAddress}}/api/Don/mo-ban
+Content-Type: application/json
+
+{ "maBan": 1, "soKhach": 4 }
+
+### Thực đơn
+POST {{BTL_HostAddress}}/api/GoiMon/thuc-don
+Content-Type: application/json
+
+{ "page": 1, "pageSize": 20 }
+
+### Gọi món giá cố định
+POST {{BTL_HostAddress}}/api/GoiMon/them-mon
+Content-Type: application/json
+
+{ "maDon": 1, "maMon": 2, "soLuong": 2, "ghiChu": "ít cay" }
+
+### Gọi món theo cân (tạo dòng Chờ cân)
+POST {{BTL_HostAddress}}/api/GoiMon/them-mon
+Content-Type: application/json
+
+{ "maDon": 1, "maMon": 1 }
+
+### Xác nhận cân (maCTDon lấy từ đơn trả về)
+POST {{BTL_HostAddress}}/api/GoiMon/can
+Content-Type: application/json
+
+{ "maCTDon": 2, "soGram": 1237 }
+
+### Gửi bếp
+POST {{BTL_HostAddress}}/api/GoiMon/gui-bep/1
+
+###### BẾP (mã 5 là tài khoản "bep")
+### Phiếu bếp
+GET {{BTL_HostAddress}}/api/Bep/get-list
+X-MaNV: 5
+
+### Bắt đầu làm, sau đó gửi lại với "Xong"
+POST {{BTL_HostAddress}}/api/Bep/doi-trang-thai
+X-MaNV: 5
+Content-Type: application/json
+
+{ "maCTDon": 1, "trangThai": "Đang làm" }
+
+### Báo hết món (het = false để mở bán lại)
+POST {{BTL_HostAddress}}/api/Bep/bao-het
+X-MaNV: 5
+Content-Type: application/json
+
+{ "maMon": 2, "het": true }
+
+###### SAU KHI BẾP XONG
+### Thông báo của tôi
+GET {{BTL_HostAddress}}/api/ThongBao/get-list
+
+### Đánh dấu đã ra món
+POST {{BTL_HostAddress}}/api/GoiMon/ra-mon/1
+
+### Hủy món (món theo cân cần thêm xuLy)
+POST {{BTL_HostAddress}}/api/GoiMon/huy-mon
+Content-Type: application/json
+
+{ "maCTDon": 2, "lyDo": "khách đổi ý", "xuLy": "Thả lại bể" }
+
+### Chuyển bàn
+POST {{BTL_HostAddress}}/api/Don/chuyen-ban
+Content-Type: application/json
+
+{ "maDon": 1, "maBanDich": 2 }
+
+### Tách bàn
+POST {{BTL_HostAddress}}/api/Don/tach-ban
+Content-Type: application/json
+
+{ "maDon": 1, "maBanDich": 3, "dong": [ { "maCTDon": 1, "soLuong": 1 } ] }
+
+### Gộp bàn
+POST {{BTL_HostAddress}}/api/Don/gop-ban
+Content-Type: application/json
+
+{ "maDonChinh": 1, "maBanPhu": [3] }
+
+### Tạm tính
+POST {{BTL_HostAddress}}/api/Don/tam-tinh/1
+
+###### ĐẶT BÀN VÀ GIAO HÀNG
+### Tạo phiếu đặt (thoiGianDen phải ở tương lai)
+POST {{BTL_HostAddress}}/api/DatBan/create
+Content-Type: application/json
+
+{ "tenKhach": "Anh Nam", "sdt": "0988888888", "soKhach": 4, "thoiGianDen": "2027-01-05T19:00:00", "maBan": [4] }
+
+### Check-in khách đặt
+POST {{BTL_HostAddress}}/api/DatBan/check-in
+Content-Type: application/json
+
+{ "maPDB": 1, "soKhach": 4 }
+
+### Tạo đơn giao hàng
+POST {{BTL_HostAddress}}/api/GiaoHang/create
+Content-Type: application/json
+
+{ "tenKhach": "Anh Giao", "sdt": "0933333333", "diaChiGiao": "12 Trần Phú", "mon": [ { "maMon": 2, "soLuong": 1 } ] }
