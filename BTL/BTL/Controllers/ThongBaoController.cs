@@ -1,7 +1,10 @@
-﻿using BLL.interfaces;
+using BLL.Common;
+using BLL.interfaces;
 using BTL.Common;
 using Microsoft.AspNetCore.Mvc;
 using Model;
+using M = BLL.Common.DanhMucQuyen.ManHinh;
+using H = BLL.Common.DanhMucQuyen.HanhDong;
 
 namespace BTL.Controllers
 {

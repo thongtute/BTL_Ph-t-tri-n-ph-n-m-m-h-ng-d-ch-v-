@@ -1,4 +1,4 @@
-﻿using DAL.Helper.interfaces;
+using DAL.Helper.interfaces;
 using DAL.interfaces;
 using Model;
 using System.Data;
@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace DAL
 {
-    public class CauHinhDAL : ICauHinhDAL
+    public partial class CauHinhDAL : ICauHinhDAL
     {
         private const CommandType SP = CommandType.StoredProcedure;
         private readonly Idatahelper _dbHelper;

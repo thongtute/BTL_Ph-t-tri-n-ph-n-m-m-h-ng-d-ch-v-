@@ -36,6 +36,12 @@ namespace BTL.Common
                     statusCode = StatusCodes.Status409Conflict;
                     detail = "Dữ liệu đang được sử dụng ở nơi khác hoặc không hợp lệ.";
                 }
+                else if (exception is System.Data.SqlTypes.SqlTypeException)
+                {
+                    // Ví dụ ngày trước năm 1753, SQL Server không lưu được
+                    statusCode = StatusCodes.Status400BadRequest;
+                    detail = "Ngày giờ hoặc số nằm ngoài khoảng cho phép.";
+                }
                 else if (exception is BusinessException businessException)
                 {
                     statusCode = businessException.StatusCode;

@@ -1,134 +1,88 @@
-@BTL_HostAddress = http://localhost:5254
+@host = http://localhost:5254
 
-### Khu vực
-POST {{BTL_HostAddress}}/api/KhuVuc/search
+### 1. Đăng nhập tên + mật khẩu
+# @name login
+POST {{host}}/api/DangNhap/login
 Content-Type: application/json
 
-{ "page": 1, "pageSize": 10 }
+{
+  "tenDangNhap": "quanly",
+  "matKhau": "123456"
+}
 
-###
-POST {{BTL_HostAddress}}/api/KhuVuc/create
+### 2. Xem người đang đăng nhập (dùng token của bước 1)
+GET {{host}}/api/DangNhap/me
+Authorization: Bearer {{login.response.body.token}}
+
+### 3. Danh sách nhân viên trên máy POS
+GET {{host}}/api/DangNhap/nhan-vien-pos
+
+### 4. Đăng nhập bằng PIN (maNV lấy ở bước 3)
+POST {{host}}/api/DangNhap/login-pin
 Content-Type: application/json
 
-{ "tenKV": "Tầng 1", "thuTu": 1 }
+{
+  "maNV": 3,
+  "maPIN": "1234"
+}
 
-### Bàn
-POST {{BTL_HostAddress}}/api/Ban/search
+
+### 5. Quên mật khẩu: tự đặt lại bằng PIN
+POST {{host}}/api/DangNhap/quen-mat-khau
 Content-Type: application/json
 
-{ "page": 1, "pageSize": 10 }
+{
+  "tenDangNhap": "thungan",
+  "maPIN": "1234",
+  "matKhauMoi": "123456"
+}
 
-###
-POST {{BTL_HostAddress}}/api/Ban/create
+### 6. Đăng nhập Admin (điền mật khẩu admin của bạn)
+# @name admin
+POST {{host}}/api/DangNhap/login
 Content-Type: application/json
 
-{ "maKV": 1, "tenBan": "B01", "soCho": 4 }
+{
+  "tenDangNhap": "admin",
+  "matKhau": ""
+}
 
-###### PHỤC VỤ (chạy DuLieuMau_PhucVu.sql trước; các mã số là ví dụ, thay bằng mã trả về)
-### Sơ đồ bàn
-GET {{BTL_HostAddress}}/api/Don/so-do
-
-### Mở bàn
-POST {{BTL_HostAddress}}/api/Don/mo-ban
+### 7. Admin cấp lại mật khẩu, PIN (bỏ trường không muốn đổi)
+POST {{host}}/api/DangNhap/cap-lai
+Authorization: Bearer {{admin.response.body.token}}
 Content-Type: application/json
 
-{ "maBan": 1, "soKhach": 4 }
+{
+  "maNV": 4,
+  "matKhauMoi": "123456",
+  "maPINMoi": "1234"
+}
 
-### Thực đơn
-POST {{BTL_HostAddress}}/api/GoiMon/thuc-don
+### 8. Danh sách quyền cố định (Admin, chạy bước 6 trước)
+GET {{host}}/api/PhanQuyen/danh-muc
+Authorization: Bearer {{admin.response.body.token}}
+
+### 9. Danh sách vai trò
+GET {{host}}/api/PhanQuyen/vai-tro
+Authorization: Bearer {{admin.response.body.token}}
+
+### 10. Admin gán quyền cho vai trò (maVaiTro lấy ở bước 9, thay toàn bộ quyền cũ)
+POST {{host}}/api/PhanQuyen/update
+Authorization: Bearer {{admin.response.body.token}}
 Content-Type: application/json
 
-{ "page": 1, "pageSize": 20 }
+{
+  "maVaiTro": 4,
+  "quyen": [
+    { "manHinh": "DatBan", "hanhDong": "Xem" },
+    { "manHinh": "GoiMon", "hanhDong": "Them" }
+  ]
+}
 
-### Gọi món giá cố định
-POST {{BTL_HostAddress}}/api/GoiMon/them-mon
-Content-Type: application/json
+### 11. Xem quyền của một vai trò
+GET {{host}}/api/PhanQuyen/get-by-vai-tro/4
+Authorization: Bearer {{admin.response.body.token}}
 
-{ "maDon": 1, "maMon": 2, "soLuong": 2, "ghiChu": "ít cay" }
-
-### Gọi món theo cân (tạo dòng Chờ cân)
-POST {{BTL_HostAddress}}/api/GoiMon/them-mon
-Content-Type: application/json
-
-{ "maDon": 1, "maMon": 1 }
-
-### Xác nhận cân (maCTDon lấy từ đơn trả về)
-POST {{BTL_HostAddress}}/api/GoiMon/can
-Content-Type: application/json
-
-{ "maCTDon": 2, "soGram": 1237 }
-
-### Gửi bếp
-POST {{BTL_HostAddress}}/api/GoiMon/gui-bep/1
-
-###### BẾP (mã 5 là tài khoản "bep")
-### Phiếu bếp
-GET {{BTL_HostAddress}}/api/Bep/get-list
-X-MaNV: 5
-
-### Bắt đầu làm, sau đó gửi lại với "Xong"
-POST {{BTL_HostAddress}}/api/Bep/doi-trang-thai
-X-MaNV: 5
-Content-Type: application/json
-
-{ "maCTDon": 1, "trangThai": "Đang làm" }
-
-### Báo hết món (het = false để mở bán lại)
-POST {{BTL_HostAddress}}/api/Bep/bao-het
-X-MaNV: 5
-Content-Type: application/json
-
-{ "maMon": 2, "het": true }
-
-###### SAU KHI BẾP XONG
-### Thông báo của tôi
-GET {{BTL_HostAddress}}/api/ThongBao/get-list
-
-### Đánh dấu đã ra món
-POST {{BTL_HostAddress}}/api/GoiMon/ra-mon/1
-
-### Hủy món (món theo cân cần thêm xuLy)
-POST {{BTL_HostAddress}}/api/GoiMon/huy-mon
-Content-Type: application/json
-
-{ "maCTDon": 2, "lyDo": "khách đổi ý", "xuLy": "Thả lại bể" }
-
-### Chuyển bàn
-POST {{BTL_HostAddress}}/api/Don/chuyen-ban
-Content-Type: application/json
-
-{ "maDon": 1, "maBanDich": 2 }
-
-### Tách bàn
-POST {{BTL_HostAddress}}/api/Don/tach-ban
-Content-Type: application/json
-
-{ "maDon": 1, "maBanDich": 3, "dong": [ { "maCTDon": 1, "soLuong": 1 } ] }
-
-### Gộp bàn
-POST {{BTL_HostAddress}}/api/Don/gop-ban
-Content-Type: application/json
-
-{ "maDonChinh": 1, "maBanPhu": [3] }
-
-### Tạm tính
-POST {{BTL_HostAddress}}/api/Don/tam-tinh/1
-
-###### ĐẶT BÀN VÀ GIAO HÀNG
-### Tạo phiếu đặt (thoiGianDen phải ở tương lai)
-POST {{BTL_HostAddress}}/api/DatBan/create
-Content-Type: application/json
-
-{ "tenKhach": "Anh Nam", "sdt": "0988888888", "soKhach": 4, "thoiGianDen": "2027-01-05T19:00:00", "maBan": [4] }
-
-### Check-in khách đặt
-POST {{BTL_HostAddress}}/api/DatBan/check-in
-Content-Type: application/json
-
-{ "maPDB": 1, "soKhach": 4 }
-
-### Tạo đơn giao hàng
-POST {{BTL_HostAddress}}/api/GiaoHang/create
-Content-Type: application/json
-
-{ "tenKhach": "Anh Giao", "sdt": "0933333333", "diaChiGiao": "12 Trần Phú", "mon": [ { "maMon": 2, "soLuong": 1 } ] }
+### 12. Quyền của người đang đăng nhập (dùng token bước 1)
+GET {{host}}/api/PhanQuyen/cua-toi
+Authorization: Bearer {{login.response.body.token}}

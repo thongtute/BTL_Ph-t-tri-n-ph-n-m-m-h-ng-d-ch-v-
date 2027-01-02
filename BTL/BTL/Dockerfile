@@ -13,6 +13,9 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["BTL/BTL.csproj","BTL/"]
+COPY ["BLL/BLL.csproj","BLL/"]
+COPY ["DAL/DAL.csproj","DAL/"]
+COPY ["Model/Model.csproj","Model/"]
 RUN dotnet restore "./BTL/BTL.csproj"
 COPY . .
 WORKDIR "/src/BTL"

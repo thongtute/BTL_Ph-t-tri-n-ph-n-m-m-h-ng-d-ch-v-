@@ -53,6 +53,9 @@ namespace BLL
         // Trùng khung giờ: cùng bàn, giờ đến cách nhau ít hơn thời lượng dùng bữa
         private List<BanDuocDatModel> BanDaDat(DateTime thoiGianDen, int boQua)
         {
+            // Thiếu tham số thì giờ đến là năm 1, cộng trừ phút sẽ tràn
+            if (thoiGianDen.Year is < 2000 or > 9000)
+                throw new BusinessException("Vui lòng chọn giờ đến hợp lệ.");
             var phut = _cauHinh.Get().ThoiLuongDungBua;
             return _res.GetTrongKhoang(thoiGianDen.AddMinutes(-phut), thoiGianDen.AddMinutes(phut), boQua);
         }
